@@ -1,0 +1,17 @@
+"mo_hinh","nhan","bien_the","MASE"
+"ets","min","xgbcls",3.22674649800465
+"ets","min","xgbreg",3.24763831826479
+"ets","min","lgbcls",3.27264656040434
+"ets","min","lgbreg",3.25822585778301
+"ets","mean","xgbcls",3.09332375150224
+"ets","mean","xgbreg",3.21804590180117
+"ets","mean","lgbcls",3.08338326572583
+"ets","mean","lgbreg",3.23282055245556
+"thetaf","min","xgbcls",3.17945482141482
+"thetaf","min","xgbreg",3.19146207524439
+"thetaf","min","lgbcls",3.18226130514004
+"thetaf","min","lgbreg",3.20374476255544
+"thetaf","mean","xgbcls",3.11948194915941
+"thetaf","mean","xgbreg",3.17460493495324
+"thetaf","mean","lgbcls",3.12566192949945
+"thetaf","mean","lgbreg",3.18615477362358
