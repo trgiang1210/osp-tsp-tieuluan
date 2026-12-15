@@ -54,17 +54,39 @@ Trong `results/`; file `so_sanh_bang*.csv` đặt số tái hiện cạnh số b
 
 ## Phần cải tiến (`scripts/cai_tien/`, kết quả ở `results/cai_tien/`)
 
-Bộ M4 Năm chạy trên toàn bộ 23.000 chuỗi; Quý và Tháng dùng mẫu 1.000 chuỗi (`set.seed(2026)`). Mỗi script nạp `cai_tien_chung.R`; thư mục `quarterly/` và `monthly/` là bản tương ứng cho hai tần suất còn lại.
+Bộ M4 Năm chạy trên toàn bộ 23.000 chuỗi; Quý và Tháng dùng mẫu 1.000 chuỗi (`set.seed(2026)`). Mọi script nạp `cai_tien_chung.R`: đọc dự báo đã lưu khi tái hiện (không chạy lại 20 dự báo mỗi chuỗi), chia 70/30 bằng `set.seed(100)` như tác giả, tính MASE với mẫu số cố định và huấn luyện 8 mô hình chọn khoảng. Thư mục `quarterly/` và `monthly/` là bản tương ứng cho hai tần suất còn lại.
+
+### Các bước và thứ tự chạy
+
+| Bước | Script | Nội dung | Kết quả chính (`results/cai_tien/yearly/`) |
+|---|---|---|---|
+| 1 | `cai_tien_1_mau_so.R` | Đánh giá lại với mẫu số MASE cố định; thêm mốc Random và Trần | `ket_qua_buoc1_yearly.csv`, `mase_theo_khoang_yearly.csv` |
+| 2 | `cai_tien_2_ket_hop_mem.R` | Kết hợp mềm: trung bình dự báo của 5 khoảng theo xác suất lgbcls | `ket_qua_buoc2_yearly.csv` |
+| 4b | `cai_tien_4b_diem_gay.R` | Thêm 6 đặc trưng điểm gãy (cửa sổ 5) | `diem_gay_dac_trung_yearly.csv`, `ket_qua_diem_gay_yearly.csv` |
+| 3 | `cai_tien_3_giam_diem.R` | Giảm số điểm bắt đầu n = 4 → 2 (giữ điểm 1 và 3) | `ket_qua_giam_diem_yearly.csv` |
+| 3b | `cai_tien_3b_giam_diem_dac_trung.R` | n = 2 kết hợp đặc trưng điểm gãy; cần chạy 4b trước | `ket_qua_giam_diem_dac_trung_yearly.csv` |
+| 5 | `cai_tien_5_do_thoi_gian_n2.R` | Đo thời gian tạo nhãn n = 4 và n = 2 (1 lõi, mẫu 1.000 chuỗi) | `thoi_gian_do_n2_yearly.csv` |
+| 6 | `cai_tien_6_song_song.R` | Song song hóa bước tạo nhãn (`parallel`, 5 lõi); cần chạy 5 trước | `thoi_gian_song_song_yearly.csv` |
+
+### Giải thích mô hình chọn khoảng (XAI)
+
+Dữ liệu Năm, nhãn nhỏ nhất, 4 biến thể (xgbcls, xgbreg, lgbcls, lgbreg) với ETS và Theta. Ba công cụ: TreeSHAP, hoán vị đặc trưng (đo bằng mức tăng MASE, 10 lần) và hệ số Spearman giữa giá trị đặc trưng và SHAP.
+
+| Script | Nội dung | Kết quả |
+|---|---|---|
+| `cai_tien_8_xai.R` | XAI cho mô hình 17 đặc trưng tsfeatures | `results/cai_tien/yearly/xai_*.csv`, `xai_shap_*.png`, `xai_hoan_vi_*.png` |
+| `cai_tien_8_xai_23_dac_trung.R` | Huấn luyện lại và lưu mô hình 23 đặc trưng (17 tsfeatures + 6 điểm gãy); kiểm tra MASE khớp kết quả bước 4b | `results/cai_tien/yearly/xai23/` |
+| `xai_23_dac_trung.R` | XAI cho mô hình 23 đặc trưng, xếp hạng điểm gãy chung với đặc trưng gốc; phân tích lỗi bổ trợ (chuỗi chọn đúng / chọn sai, AUC; chỉ xgbcls, lgbcls). Chạy sau script trên | `results/cai_tien/yearly/xai23_ket_qua_R/` |
+
+Chạy `xai_23_dac_trung.R`: `Rscript scripts/cai_tien/xai_23_dac_trung.R D:/osp-tsp-tieuluan`. File mô hình đã lưu (`xai23/Y_*`) không đưa lên kho vì có thể tạo lại bằng `cai_tien_8_xai_23_dac_trung.R`.
+
+### Đã thử nhưng không đưa vào báo cáo
 
 | Script | Nội dung |
 |---|---|
-| `cai_tien_1_mau_so` | Cố định mẫu số MASE (sửa cách đánh giá, không phải cải tiến mô hình) |
-| `cai_tien_2_ket_hop_mem` | Kết hợp mềm: trung bình dự báo của 5 khoảng, trọng số là xác suất lgbcls |
-| `cai_tien_3_giam_diem`, `cai_tien_3b_giam_diem_dac_trung` | Giảm số điểm bắt đầu n = 4 → 2 |
-| `cai_tien_4_catch22` | Thêm 22 đặc trưng catch22 (đã thử, không chọn) |
-| `cai_tien_4b_diem_gay` | Thêm 6 đặc trưng điểm gãy, cửa sổ rộng 5 |
-| `cai_tien_5_do_thoi_gian_n2` | Đo thời gian tạo nhãn n = 4 so với n = 2 |
-| `cai_tien_6_song_song` | Song song hóa bước tạo nhãn (`parallel`, 5 lõi) |
-| `cai_tien_7_doi_mo_hinh` | Đổi mô hình dự đoán khoảng sang Random Forest và glmnet (chỉ dữ liệu Năm) |
+| `cai_tien_4_catch22.R` | Thêm 22 đặc trưng catch22 |
+| `cai_tien_7_doi_mo_hinh.R` | Đổi mô hình chọn khoảng sang Random Forest và glmnet (chỉ dữ liệu Năm) |
 
-Cần cài thêm: `ranger`, `glmnet`, `Rcatch22`, `tsfeatures`.
+Script 1 và 2 vẫn tính kiểm định Wilcoxon (cột `p_wilcoxon`) nhưng báo cáo không dùng p-value.
+
+Cần cài thêm: `tsfeatures`, `xgboost` (≥ 3.0), `lightgbm` (≥ 4.0); `Rcatch22`, `ranger`, `glmnet` chỉ cần cho hai script không đưa vào báo cáo.
